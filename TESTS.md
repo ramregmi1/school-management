@@ -1,5 +1,26 @@
 # UCMS release verification
 
+## IT specialist release
+
+All 60 SQLite tests passed on Windows with Python 3.12 and Django 5.2.20, including 18 new IT tests and 42 regression cases. Django system checks, migration consistency, TypeScript and the Vite production build passed.
+
+| Check | Result |
+|---|---|
+| Campus and role restrictions, privileged account exclusion, CSRF and authentication | Passed |
+| Student and teacher setup, invitation failure rollback, username conflicts and session revocation | Passed |
+| Password delivery to the registered address, rate limit, token reuse and session expiry | Passed |
+| Technical ticket ownership, assignment, priorities, replies, stale updates, resolution and reopening | Passed |
+| Campus support backup, missing-ticket recovery, tamper detection and cross-campus refusal | Passed |
+| Notice audience, chief approval, publication without score access and duplicate prevention | Passed |
+| Windows SQLite upgrade from 0003 to 0004 and local portal restart | Passed |
+| Extracted ZIP, Chrome IT and reception browser walkthroughs | Passed |
+
+The upgrade comparison checked existing user, profile, enrollment, registration, attendance, result, program and class session rows against a pre-upgrade SQLite snapshot. All original column values matched.
+
+The browser tests ran on an isolated demo with a local file mailbox. They checked the IT and reception screens at 375 and 1360 pixels. The workflow included a student invitation, password setup, a mobile support request, IT resolution, ticket backup, reset, sign-out of existing sessions, deactivation, reactivation and a student notice. Authenticated teacher, coordinator and chief calls prepared an approved result. IT published it and the test confirmed that only the intended student received it. The reception walkthrough then passed on the same installation.
+
+PostgreSQL, Redis, live SMTP, external push, physical mobile devices and a first-time installation via start.bat were not tested in this release. Docker was stopped. The earlier release records below describe their own test environments.
+
 ## Receptionist release
 
 The SQLite suite passed all 42 tests on Windows with Python 3.12 and Django 5.2.20. This includes 19 receptionist cases and 23 earlier regression tests. Django system checks passed and the model definitions match the migrations. A separate in-memory SQLite upgrade from 0002 to 0003 retained the existing section and both active and inactive program states.

@@ -12,7 +12,7 @@ const keys = Object.fromEntries(
     .filter((x) => x.includes(" / "))
     .map((x) => x.split(" / ")),
 );
-const origin = "http://127.0.0.1:8765";
+const origin = "http://127.0.0.1:" + Number(process.env.UCMS_TEST_PORT || 8765);
 const tag = randomUUID().slice(0, 8);
 const username = "student-" + tag;
 const name = "Aasha " + tag;

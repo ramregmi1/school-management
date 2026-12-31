@@ -1,6 +1,7 @@
 from academics.reports import report
 from academics.coordinator import coordinator
 from academics.office import office
+from academics.support import support
 from django.contrib import admin
 from django.urls import path
 from django.views.static import serve
@@ -17,6 +18,7 @@ urlpatterns = [
     path("api/coordinator/reports/", never_cache(report)),
     path("api/coordinator/", never_cache(coordinator)),
     path("api/office/", never_cache(office)),
+    path("api/support/", never_cache(support)),
     path("api/me/", never_cache(views.me)),
     path("api/auth/", never_cache(views.auth)),
     path("api/files/<str:kind>/<int:pk>/", never_cache(views.download)),

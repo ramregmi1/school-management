@@ -9,6 +9,7 @@ import {
   ClipboardCheck,
   Copy,
   GraduationCap,
+  Headset,
   History,
   Layers3,
   LayoutDashboard,
@@ -27,6 +28,7 @@ import {
 } from "lucide-react";
 import { Button, Form, Input, pretty, request } from "./shared";
 import "./reception.css";
+import { Support } from "./support";
 
 type Program = {
   id: number;
@@ -94,6 +96,7 @@ const pages = {
   Sections: Layers3,
   Results: ClipboardCheck,
   Notices: Megaphone,
+  "Technical support": Headset,
   Activity: History,
 };
 type Page = keyof typeof pages;
@@ -1037,6 +1040,7 @@ export function Reception({
                       Results:
                         "Only results approved by the chief appear here.",
                       Notices: "Send a campus announcement to active accounts.",
+                      "Technical support": "Get help from campus IT.",
                       Activity: "Your latest 30 changes at this institution.",
                     }[page]}
               </small>
@@ -1354,6 +1358,7 @@ export function Reception({
             </article>
           )}
           {page === "Activity" && activity(30)}
+            {page === "Technical support" && <Support />}
         </section>
       </main>
       {panel && (

@@ -1,5 +1,7 @@
 import { Coordinator } from "./coordinator";
 import { Reception } from "./reception";
+import { IT } from "./it";
+import { Support } from "./support";
 import { Office } from "./office";
 import { teacherNav, teaching } from "./teacher";
 import React, { useState as state, useEffect } from "react";
@@ -22,6 +24,7 @@ import {
   Settings,
   Users,
   MessagesSquare,
+  Headset,
   UserRound,
   ChevronRight,
   CheckCheck,
@@ -64,6 +67,7 @@ const nav: any = {
   "Academic team": Users,
   Notifications: Bell,
   Requests: MessagesSquare,
+  "Technical support": Headset,
   Profile: UserRound,
   Settings: Settings,
 };
@@ -80,6 +84,7 @@ const np = [
   "शिक्षक तथा संयोजक",
   "सूचनाहरू",
   "अनुरोध",
+  "प्राविधिक सहयोग",
   "प्रोफाइल",
   "सेटिङ",
 ];
@@ -236,6 +241,8 @@ function App() {
     );
   if (d.office?.role === "Receptionist")
     return <Reception data={d.office} {...{ load, exit, dark, theme }} />;
+  if (d.office?.role === "IT")
+    return <IT data={d.office} {...{ load, exit, dark, theme }} />;
   if (role === "office") return <Office o={d.office} load={load} exit={exit} />;
   const submit =
     (path: string) =>
@@ -370,6 +377,7 @@ function App() {
           ...teacherNav,
           Notifications: Bell,
           Requests: MessagesSquare,
+          "Technical support": Headset,
           Profile: UserRound,
           Settings: Settings,
         }
@@ -529,6 +537,7 @@ function App() {
     );
   };
   const panels: any = {
+    "Technical support": <Support />,
     Dashboard: (
       <>
         <div className="welcome">

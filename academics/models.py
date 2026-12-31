@@ -66,6 +66,7 @@ class Profile(m.Model):
     reminders = m.JSONField(default=offsets)
     email_alerts = m.BooleanField(default=False)
     push = m.JSONField(default=dict, blank=True)
+    session_version = m.PositiveIntegerField(default=0, editable=False)
 
     def __str__(self):
         return self.user.get_full_name() or self.user.username
@@ -332,6 +333,33 @@ class Activity(m.Model):
     person = fk(Profile)
     action = m.TextField()
     created = m.DateTimeField(auto_now_add=True)
+
+
+class SupportCase(m.Model):
+    """A private technical conversation, separate from academic tickets."""
+
+    campus = fk(Institution)
+    owner = fk(Profile, related_name="support_cases")
+    assigned = fk(Profile, related_name="support_queue", null=True, blank=True)
+    subject = text()
+    category = choice("Account Portal Network Device Other", "Portal")
+    priority = choice("Normal High Urgent", "Normal")
+    status = choice("Open Working Resolved", "Open")
+    thread = m.JSONField(default=list)
+    revision = m.PositiveIntegerField(default=1)
+    created = m.DateTimeField(default=timezone.now)
+    updated = m.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ["-updated", "-pk"]
+        indexes = [m.Index(fields=["campus", "status", "-updated"], name="support_queue")]
+
+
+class SupportBackup(m.Model):
+    campus = fk(Institution)
+    created = m.DateTimeField(auto_now_add=True)
+    count = m.PositiveIntegerField()
+    file = m.FileField(upload_to="support-backups", max_length=160)
 
 
 class Duty(m.Model):

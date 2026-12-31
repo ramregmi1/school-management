@@ -1,0 +1,134 @@
+.it .workspace {
+  grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+}
+.it .account-row {
+  display: grid;
+  width: 100%;
+  text-align: left;
+  align-items: center;
+  grid-template-columns: minmax(140px, 1.7fr) minmax(60px, 0.65fr) 84px 20px;
+  gap: 8px;
+  padding: 14px 8px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+.it .account-row.labels {
+  padding-block: 9px;
+  border-top: none;
+  border-radius: 7px;
+  color: var(--muted);
+  background: var(--page);
+  font-size: 12px;
+  font-weight: 600;
+}
+.it .account-row.labels + button {
+  border-top: 0;
+}
+.it .account-row:hover {
+  background: var(--page);
+}
+.it .account-row b {
+  font-size: 14px;
+}
+.it .account-row .tag {
+  justify-self: start;
+  grid-column: auto;
+}
+.it .account-row svg {
+  color: var(--muted);
+}
+.it .account-row small {
+  font-size: 12px;
+}
+.it .service-line,
+.it .clear-queue {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  margin: 17px 0;
+  flex-wrap: wrap;
+}
+.it .service-line b {
+  margin-left: auto;
+  font-size: 12px;
+}
+.it .service-line svg,
+.it .clear-queue svg {
+  color: var(--accent);
+}
+.it .clear-queue {
+  background: var(--page);
+  padding: 14px;
+  border-radius: 9px;
+  margin-bottom: 0;
+}
+.it .danger,
+.it .danger svg:first-child {
+  color: #c73755;
+}
+.it .shortcut > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.it .entry div {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.it .split {
+  align-items: start;
+}
+.it [role="alert"] {
+  margin-bottom: 14px;
+}
+.it .stats button {
+  min-width: 0;
+}
+.it dialog .hint {
+  font-size: 13px;
+}
+.it .filters:first-child {
+  margin-top: 0;
+}
+.it aside button {
+  font-size: 13px;
+}
+.it .entry .btn {
+  margin-left: auto;
+}
+@media (max-width: 600px) {
+  .it .filters .query {
+    flex-basis: 100%;
+  }
+  .it .filters select {
+    flex: 1;
+    max-width: 100%;
+  }
+  .it .account-row {
+    grid-template-columns: 1fr auto 16px;
+    gap: 5px;
+    padding-inline: 0;
+  }
+  .it .account-row .person {
+    grid-column: 1/-1;
+  }
+  .it .account-row > span:nth-child(2) {
+    margin-left: 47px;
+    color: var(--muted);
+  }
+  .it .account-row.labels {
+    display: none;
+  }
+  .it .entry > div {
+    flex: 1 1 100%;
+  }
+  .it .entry .btn {
+    margin-left: 0;
+  }
+  .it .stats button {
+    padding-inline: 8px;
+  }
+  .it form .btn {
+    max-width: 100%;
+  }
+}

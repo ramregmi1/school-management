@@ -84,7 +84,7 @@ def auth(request):
             user = User.objects.get(pk=urlsafe_base64_decode(data["uid"]).decode())
         except (User.DoesNotExist, ValueError, KeyError):
             return JsonResponse({"error": "Invalid link"}, status=400)
-        if not default_token_generator.check_token(user, data.get("token")):
+        if not user.is_active or not default_token_generator.check_token(user, data.get("token")):
             return JsonResponse({"error": "Expired link"}, status=400)
         form = SetPasswordForm(user, data)
         if form.is_valid():
@@ -105,6 +105,7 @@ def auth(request):
             {"error": "Check your credentials or contact your institution."}, status=403
         )
     login(request, user)
+    request.session["account_version"] = user.profile.session_version
     request.session.set_expiry(1209600 if data.get("remember") else 0)
     Activity.objects.create(person=user.profile, action="Sign in")
     return JsonResponse({})
@@ -376,7 +377,7 @@ def change(request, p, path):
                 setattr(p, name, d[name][:150])
         if file:
             p.avatar = attachment(file, True)
-        p.save()
+        p.save(update_fields=["phone", "address", "emergency", "avatar"])
     elif path == "password":
         f = PasswordChangeForm(p.user, d)
         check(f.is_valid(), f.errors.as_text())
@@ -391,7 +392,7 @@ def change(request, p, path):
         check(isinstance(nums, list) and set(nums) <= {5, 15, 30})
         p.reminders = nums
         p.email_alerts = bool(d.get("email"))
-        p.save()
+        p.save(update_fields=["reminders", "email_alerts"])
     elif path == "push":
         sub = json.loads(d["subscription"])
         if sub:
@@ -408,7 +409,7 @@ def change(request, p, path):
                 and not url.port
             )
         p.push = sub
-        p.save()
+        p.save(update_fields=["push"])
     elif path == "notifications/read-all":
         p.alert_set.update(read=True)
     elif path.startswith("notifications/") and path.endswith("/read"):

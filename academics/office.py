@@ -6,6 +6,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from .reception import reception
+from .it import it_office
 from .models import (
     Profile,
     Result,
@@ -21,6 +22,8 @@ from .views import required
 def office(request):
     p = find(Profile, user=request.user)
     r = p.role
+    if r == "IT":
+        return it_office(request, p)
     if r == "Receptionist":
         return reception(request, p)
     if r in ["Student", "Teacher"]:
@@ -39,7 +42,6 @@ def office(request):
     flow = {
         "Coordinator": ("Submitted", "Verified"),
         "Chief": ("Verified", "Approved"),
-        "IT": ("Approved", "Published"),
     }
     old, new = flow.get(r, ("", ""))
     marks = Result.objects.filter(

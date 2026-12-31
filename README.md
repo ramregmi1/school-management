@@ -1,4 +1,4 @@
-# UCMS · Student, teacher, coordinator and receptionist portals
+# UCMS · Student, teacher, coordinator, reception and IT portals
 
 UCMS connects a student's current enrollment and subject registrations to a timetable, attendance, coursework and results. Teachers work against the same data through their assigned courses. The Django 5.2 application serves a React and TypeScript client with Tailwind CSS. The original SQLite pilot is preserved in `legacy/` for reference.
 
@@ -7,7 +7,7 @@ UCMS connects a student's current enrollment and subject registrations to a time
 1. Extract the entire release ZIP into a writable folder. Use Python 3.12 with **Add Python to PATH** enabled. The first run needs an internet connection for Python packages.
 2. If upgrading an old pilot, see **Upgrade** before launching.
 3. Double-click `start.bat`. Keep the console open. After setup, visit http://127.0.0.1:8765/.
-4. Open the new `portal.keys` in your extracted folder. Each line contains a username, a slash and a randomly generated password. Sign in as **desk** for reception. Use different browser profiles for simultaneous sessions. Keep credentials private and do not upload the extracted runtime folder.
+4. Open the new `portal.keys` in your extracted folder. Each line contains a username, a slash and a randomly generated password. Sign in as **it** for the IT service desk or **desk** for reception. Use different browser profiles for simultaneous sessions. Keep credentials private and do not upload the extracted runtime folder.
 5. Close with Ctrl+C. The local SQLite database, private attachments and generated credentials remain on this computer. The launcher never resets existing accounts.
 
 The release ZIP includes the compiled client. A GitHub checkout requires Node.js 22 and npm for the first build. The launcher runs the build automatically if missing. Rebuild after changing UI source using `cd web && npm ci && npm run build`.
@@ -26,6 +26,31 @@ python launch.py
 Back up the original project and stop its server. Place **a copy** of campus.db in the new root before first launch. Do not copy the old key file. The launcher imports a pilot only into an empty installation. For manual setup run migrations followed by `python manage.py import_pilot /path/to/campus.db` on an empty database. The command prints replacement passwords. Save them securely. Never use a shared terminal for this.
 
 The importer reads the source in read-only mode, maps users, programs, sections, courses, lessons, attendance, notifications, tasks, replies, audit history and results. Passwords and sessions are not migrated. Pilot totals become external marks with an assessment label per session. Missing academic years and batches receive the label Pilot. Add official contact addresses, academic year, batch and department details through the administrator before using real workflows. A new demo installation uses synthetic students, grades and example.test emails.
+
+## IT specialist portal
+
+For a Django upgrade, stop the old server and back up the application directory and database. Extract the release into a fresh folder and copy the existing `db.sqlite3`, `.secret`, `portal.keys` and `private` directory into it. Use the newly built client and a fresh virtual environment. The launcher applies migration `0004_it_support` and keeps existing users. For PostgreSQL, back up the database and private files, run `python manage.py migrate` and restart the web and worker processes.
+
+Sign in with the **it** account. The overview shows active and disabled accounts, unresolved technical tickets, results ready for release and the current mail configuration. The portal checks its connection by loading campus records every 30 seconds when no dialog is open. Refresh manually to see a change immediately.
+
+### Accounts and password recovery
+
+1. In **Accounts**, search by username, account ID, name or email. Filter by student or teacher and account status. Only ordinary student and teacher logins at the signed-in campus are manageable. Staff, superusers, coordinators and other administrative roles are excluded.
+2. Choose **Create account** and check the registered email. A private password setup link goes to the account owner. New students can be enrolled through **desk → Students**. Coordinators assign teachers to subjects. Creating a login grants no academic assignment.
+3. Choose a row to change the username, end sessions, deactivate or reactivate an account. The account ID, role, recovery address, enrollment and academic records stay intact. Ending sessions takes effect on the next portal request. Reactivation does not restore old sessions.
+4. **Reset password** sends a single-use link to the registered address. The link expires in 30 minutes or when the password changes. IT cannot enter a replacement password, redirect recovery mail or view reset tokens through the portal. Reset requests for the same user are limited to one per minute. A trusted administrator must correct a missing or shared email address.
+
+By default, development email is written to `private/email` on the server. On a local demo, open the latest message for the intended test user and use its link in a separate signed-out browser profile. Use SMTP and a reachable HTTPS host for real delivery. Keep the development mailbox private.
+
+### Support, notices and results
+
+- Students, teachers and receptionists use **Technical support** to open tickets, follow up or reopen a resolved issue. Only the requester and their campus IT team can read the conversation through the portals. Leave requests, complaints and coordinator communications are separate.
+- Under **Support tickets**, find a ticket, set its priority and assign it to yourself. Send a reply or mark it resolved with a final response. Changes notify the requester. If someone else changed a ticket, refresh before trying again.
+- **Notices** sends a campus message to active students, teachers or both. **Activity** lists your last 50 actions.
+- **Results** contains only chief-approved items. Confirm the student ID, subject and exam before publishing. The student receives a private notification. IT cannot read or edit scores, verify marks or approve results. The IT and reception portals share the same publication status.
+- **System & backups** stores signed copies of this campus's support conversations under `private/support-backups`. Restore only adds missing tickets for eligible owners. Existing conversations stay unchanged. Keep the database, private files and original `.secret` together when upgrading. The signature checks integrity. Protect these files from unauthorized reading. Maintain separate full database and media backups through your deployment administrator.
+
+The IT dashboard and operations use GET and CSRF-protected POST at `/api/office/`. Requesters use `/api/support/`. Campus and user identity come from the session. No external storage or mail service is required for the local demo.
 
 ## Receptionist portal
 
@@ -77,7 +102,7 @@ The portal uses GET and POST /api/coordinator/ for the scoped workspace and acti
 | coord | Assign duties, change a class, record staff attendance and verify submitted results. |
 | chief | Approve verified marks, review requests and monitor coordinator activity. |
 | desk | Manage admissions, student registration, programs and sections, promote students, publish approved results and send notices. |
-| it | Publish approved results and send notices. |
+| it | Manage logins, send password resets, handle technical support, back up tickets, publish approved results and send notices. |
 | university | Review chief activity at affiliated institutions. |
 | admin | Trusted platform operator with unrestricted Django administration. Never give this account to ordinary institution staff. |
 
@@ -107,6 +132,8 @@ Keep the demo command's printed credentials private. Users created by createsupe
 Optional external services use SMTP_HOST, SMTP_USER, SMTP_PASSWORD, FROM_EMAIL (TLS on port 587) and VAPID_PUBLIC, VAPID_PRIVATE and VAPID_CONTACT (mailto URI). Use matching URL-safe public and private VAPID key material. Browser push needs HTTPS or localhost, notification permission, a supported endpoint and a running sender. Email and push send generic messages only. Full details remain in the authenticated portal. The enrollment and subject filters are applied server-side. A user may register one push subscription at a time.
 
 ## Verification
+
+Use a fresh **disposable demo** with the default local email backend for the IT browser test. Run `npm install --no-save --package-lock=false playwright`, then `npx playwright install chromium` or set `CHROMIUM` to a compatible Chrome executable. From the project root run `node it_browser.cjs portal.keys`. The script tests account changes, reads only local demo mail, creates support requests and backups, sends a demo notice and publishes a demo result. It defaults to localhost port 8765. Set `UCMS_TEST_PORT` for an isolated test server.
 
 For the reception browser walkthrough, start a clean disposable demo at `http://127.0.0.1:8765/`. From the project root run `npm install --no-save --package-lock=false playwright`, `npx playwright install chromium` and `node reception_browser.cjs portal.keys`. Alternatively set `CHROMIUM` to an existing Chrome executable. The walkthrough creates synthetic records, sets a password, publishes a result and promotes a student. Keep the demo separate from real data.
 

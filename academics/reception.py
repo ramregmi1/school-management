@@ -1,13 +1,11 @@
 """Campus registry. Only the signed-in receptionist can enter this workflow."""
 
 from datetime import date
-import secrets
 
 from django.contrib.auth.tokens import default_token_generator
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.core.validators import validate_email
 from django.db import IntegrityError, transaction
-from django.db.models import Exists, F, OuterRef, Q
+from django.db.models import Exists, OuterRef, Q
 from django.shortcuts import get_object_or_404 as find
 from django.utils import timezone
 from django.utils.http import urlsafe_base64_encode
@@ -15,26 +13,11 @@ from rest_framework.response import Response
 
 from .models import (
     Activity, Alert, Course, Enrollment, Institution, Profile, Program,
-    Registration, Result, Section, User, Work,
+    Registration, Section, Work,
 )
+from .office_services import announce, field, new_login, positive, publish, publishable
 from .services import notify
 from .views import check
-
-
-def field(data, name, *, optional=False, limit=150):
-    value = data.get(name, "")
-    check(isinstance(value, str), "Enter a text value.")
-    value = value.strip()
-    check(optional or value, f"Enter {name}.")
-    check(len(value) <= limit, f"Use at most {limit} characters for {name}.")
-    return value
-
-
-def positive(data, name, maximum=2**63 - 1):
-    raw = str(data.get(name, ""))
-    check(raw.isdecimal() and len(raw) <= 19 and 0 < int(raw) <= maximum,
-          f"Select a valid {name}.")
-    return int(raw)
 
 
 def students(p):
@@ -49,16 +32,6 @@ def offerings(p):
     return Course.objects.filter(
         section__program__campus=p.campus, active=True,
         teacher__campus=p.campus, teacher__role="Teacher",
-    )
-
-
-def publishable(p):
-    return Result.objects.filter(
-        state="Approved", enrollment__student__campus=p.campus,
-        enrollment__student__role="Student",
-        course__section__program__campus=p.campus,
-        course__section_id=F("enrollment__section_id"),
-        course__students=F("enrollment_id"),
     )
 
 
@@ -188,20 +161,7 @@ def contact(s, d):
 
 
 def admit(p, d):
-    username = User.normalize_username(field(d, "username"))
-    number = field(d, "number")
-    email = field(d, "email", limit=254).lower()
-    validate_email(email)
-    check("@" not in username + number, "Use a username and student ID without @.")
-    # Login accepts a username, student ID or email. Never shadow another login.
-    conflict = User.objects.filter(
-        Q(username__iexact=username) | Q(username__iexact=number)
-        | Q(profile__number__iexact=number) | Q(profile__number__iexact=username)
-        | Q(email__iexact=email)
-    )
-    check(not conflict.exists(), "Choose a different username, student ID or email.")
-    user = User(username=username, email=email)
-    user.set_password(secrets.token_urlsafe(32))
+    user, number = new_login(d)
     s = Profile(user=user, campus=p.campus, role="Student", number=number)
     contact(s, d)
     uid = urlsafe_base64_encode(str(user.pk).encode())
@@ -286,28 +246,9 @@ def execute(p, d):
         else:
             summary = enroll(p, student, d, action)
     elif action == "advance":
-        check(set(d) <= {"action", "id"}, "Publication cannot change marks.")
-        result = find(publishable(p).select_for_update(), pk=positive(d, "id"))
-        result.state = "Published"
-        result.save(update_fields=["state"])
-        summary = (f"Published result #{result.pk} · {result.enrollment.student} · "
-                   f"{result.course.name} · {result.exam}")
+        summary = publish(p, d)
     elif action == "notice":
-        target = d.get("to")
-        check(target in ("All", "Student", "Teacher"), "Select a valid audience.")
-        audience = Profile.objects.filter(
-            campus=p.campus, role__in=["Student", "Teacher"], user__is_active=True
-        ).select_related("user")
-        if target != "All":
-            audience = audience.filter(role=target)
-        message = field(d, "message", limit=2000)
-        count = 0
-        for person in audience:
-            notify(person, message)
-            count += 1
-        check(count, "No active recipients.")
-        summary = f"Notice · {target} · {count} recipients · {message}"
-        extra["count"] = count
+        summary, extra["count"] = announce(p, d)
     else:
         raise PermissionDenied
     Activity.objects.create(person=p, action=summary)
