@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>UCMS · Campus</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f5;color:#153e3a;font:15px/1.45 system-ui,sans-serif}nav,header,.row,form,footer{display:flex;align-items:center;justify-content:space-between;gap:14px}nav{background:#103c37;color:white;padding:19px 6%;letter-spacing:2px;font-size:19px}nav small{color:#b3d7cb;font-size:11px}section{width:min(1120px,92%);margin:32px auto}header{padding:32px;background:linear-gradient(112deg,#d4f0de,#e4edd1);border-radius:20px;margin-bottom:20px}h1{font:normal 42px Georgia;margin:8px 0}em{font:700 11px system-ui;letter-spacing:2px}main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}article,.login{padding:23px;border-radius:17px;background:white;border:1px solid #e0e6e2;overflow-wrap:anywhere}.login{margin:9vh auto;max-width:440px;padding:36px}.login form{display:grid;margin-top:30px;grid-template-columns:1fr}.login button{margin-top:9px}small,p,footer{display:block;color:#637973;font-size:14px;margin-top:4px}h2{font-size:19px;letter-spacing:-.5px;margin:0 0 14px}.row{border-top:1px solid #edf0ed;padding:14px 0;flex-wrap:wrap}.row:last-child{padding-bottom:0}.row>div{flex:1;min-width:165px}label{display:grid;gap:6px;font-size:13px;font-weight:600;flex:1;min-width:120px}input,button,select{font:inherit;border-radius:9px;padding:11px;border:1px solid #d1dcd6;width:100%;min-width:0;background:white;color:inherit}button{background:#126558;color:white;cursor:pointer;width:auto;border:0;padding:11px 17px;font-size:14px;font-weight:600}button:hover{background:#123b36}form{align-items:end;flex-wrap:wrap;max-width:100%}summary,a{color:#126558;cursor:pointer}details[open]{width:100%}details form{margin-top:12px}footer{margin:32px 0;text-align:center;font-size:12px}#alerts:not(:empty){background:#ffebbe;padding:16px;border-radius:12px;margin-bottom:16px}
+@media(max-width:750px){main{grid-template-columns:100%}header{padding:20px}h1{font-size:32px}article{padding:18px}nav small{font-size:9px}}
+</style>
+<nav><strong>◈ UCMS</strong><small>ACADEMIC PORTAL</small></nav><section><!--APP--><footer>Local demonstration · Nepal time (UTC+05:45)</footer></section>
+<script>
+const bar=document.getElementById('alerts')
+let previous
+async function poll(){
+ const response=await fetch('/alerts')
+ if(response.status===401)return location.reload()
+ const [lines,count]=await response.json()
+ bar.textContent=lines.length?'Starting within 15 minutes · '+lines.join(' / '):''
+ if(previous!==undefined && previous!==count){
+ if(document.querySelector('input:not([type=hidden])')?.value || document.activeElement.closest('form'))bar.append(' New activity. Refresh to view.')
+ else location.reload()
+ }
+ previous=count
+}
+if(bar){poll();setInterval(poll,15000)}
+</script></html>

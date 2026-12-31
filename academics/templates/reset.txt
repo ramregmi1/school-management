@@ -1,0 +1,2 @@
+Use this private link to reset your UCMS password within 30 minutes.
+{{ protocol }}://{{ domain }}/?uid={{ uid }}&token={{ token }}
