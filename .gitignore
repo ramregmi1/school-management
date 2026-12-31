@@ -1,0 +1,16 @@
+*.db*
+*.sqlite3*
+*.keys
+*.pem
+.env*
+!.env.example
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+private/
+node_modules/
+web/dist/
+celerybeat*
+*.log
+.secret
