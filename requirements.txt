@@ -11,3 +11,4 @@ pywebpush
 pytest-django
 pillow
 reportlab
+wcwidth==0.2.13; sys_platform == "win32"

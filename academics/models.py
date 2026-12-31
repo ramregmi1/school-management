@@ -73,15 +73,24 @@ class Profile(m.Model):
 
 class Program(m.Model):
     campus = fk(Institution)
+    code = text(32, null=True, blank=True)
     department = text()
     name = text()
     kind = text(default="Semester")
     levels = m.PositiveIntegerField(default=8)
     active = m.BooleanField(default=True)
+    archived = m.BooleanField(default=False)
     coordinator = fk(Profile, null=True, blank=True)
 
     class Meta:
         unique_together = ("campus", "name")
+        constraints = [
+            m.UniqueConstraint(fields=["campus", "code"], name="campus_program_code"),
+            m.CheckConstraint(
+                condition=m.Q(archived=False) | m.Q(active=False),
+                name="archived_program_inactive",
+            ),
+        ]
 
     def __str__(self):
         return f"{self.campus} / {self.name}"

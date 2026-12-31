@@ -1,4 +1,5 @@
 import { Coordinator } from "./coordinator";
+import { Reception } from "./reception";
 import { Office } from "./office";
 import { teacherNav, teaching } from "./teacher";
 import React, { useState as state, useEffect } from "react";
@@ -233,6 +234,8 @@ function App() {
     return (
       <Coordinator data={d.coordinator} {...{ load, exit, dark, theme }} />
     );
+  if (d.office?.role === "Receptionist")
+    return <Reception data={d.office} {...{ load, exit, dark, theme }} />;
   if (role === "office") return <Office o={d.office} load={load} exit={exit} />;
   const submit =
     (path: string) =>

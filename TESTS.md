@@ -1,8 +1,27 @@
-# UCMS coordinator release verification
+# UCMS release verification
+
+## Receptionist release
+
+The SQLite suite passed all 42 tests on Windows with Python 3.12 and Django 5.2.20. This includes 19 receptionist cases and 23 earlier regression tests. Django system checks passed and the model definitions match the migrations. A separate in-memory SQLite upgrade from 0002 to 0003 retained the existing section and both active and inactive program states.
+
+| Check | Result |
+|---|---|
+| Admission, one-use password setup, first login, student dashboard and teacher roster | Passed |
+| Deferred enrollment, contact changes, roll changes and invalid admission rollback | Passed |
+| Program lifecycle, section setup, history retention and level validation | Passed |
+| Promotion, stale requests, invalid progression, transfer and enrollment history | Passed |
+| Campus and role boundaries, coordinator privacy, anonymous requests and CSRF | Passed |
+| Approved result publication, unchanged marks, replay protection, notifications and notices | Passed |
+| TypeScript check and production client build | Passed |
+| Clean ZIP extraction, Windows Python launcher and headless Chrome | Passed |
+
+The browser run used the generated desk credentials on localhost. It checked all seven receptionist screens at 375 and 1360 pixels. On desktop it created a program and section, archived and restored the program, admitted a student, set the password and checked the roster. The teacher, coordinator and chief used authenticated API calls. Reception published through the browser. The student saw the result after publication and kept it when promoted to the second semester.
+
+The test environment used the SQLite dependencies with existing Python libraries and wcwidth 0.2.13 on Windows. Docker was unavailable. PostgreSQL, Redis, the first-time installation through start.bat, outbound email, external push and physical mobile devices were not tested for this release. See README.md for reproduction steps. The records below apply to previous releases.
 
 ## Coordinator release
 
-The current suite contains 23 tests, including 11 coordinator tests. The same suite ran against SQLite and against PostgreSQL with Redis. Both passed. The Python environment emitted an AnyIO deprecation warning for pytest. Django reported no system check errors and no migration drift. TypeScript checking and the Vite production build passed.
+The coordinator suite contained 23 tests, including 11 coordinator tests. The same suite ran against SQLite and against PostgreSQL with Redis. Both passed. The Python environment emitted an AnyIO deprecation warning for pytest. Django reported no system check errors and no migration drift. TypeScript checking and the Vite production build passed.
 
 | Check | Result |
 |---|---|

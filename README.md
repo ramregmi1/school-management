@@ -1,4 +1,4 @@
-# UCMS · Student, teacher and coordinator portals
+# UCMS · Student, teacher, coordinator and receptionist portals
 
 UCMS connects a student's current enrollment and subject registrations to a timetable, attendance, coursework and results. Teachers work against the same data through their assigned courses. The Django 5.2 application serves a React and TypeScript client with Tailwind CSS. The original SQLite pilot is preserved in `legacy/` for reference.
 
@@ -7,7 +7,7 @@ UCMS connects a student's current enrollment and subject registrations to a time
 1. Extract the entire release ZIP into a writable folder. Use Python 3.12 with **Add Python to PATH** enabled. The first run needs an internet connection for Python packages.
 2. If upgrading an old pilot, see **Upgrade** before launching.
 3. Double-click `start.bat`. Keep the console open. After setup, visit http://127.0.0.1:8765/.
-4. Open the new `portal.keys` in your extracted folder. Each line contains a username, a slash and a randomly generated password. Sign in as **ram** first, then **teacher**. Use different browser profiles for simultaneous sessions. Keep credentials private and do not upload the extracted runtime folder.
+4. Open the new `portal.keys` in your extracted folder. Each line contains a username, a slash and a randomly generated password. Sign in as **desk** for reception. Use different browser profiles for simultaneous sessions. Keep credentials private and do not upload the extracted runtime folder.
 5. Close with Ctrl+C. The local SQLite database, private attachments and generated credentials remain on this computer. The launcher never resets existing accounts.
 
 The release ZIP includes the compiled client. A GitHub checkout requires Node.js 22 and npm for the first build. The launcher runs the build automatically if missing. Rebuild after changing UI source using `cd web && npm ci && npm run build`.
@@ -26,6 +26,22 @@ python launch.py
 Back up the original project and stop its server. Place **a copy** of campus.db in the new root before first launch. Do not copy the old key file. The launcher imports a pilot only into an empty installation. For manual setup run migrations followed by `python manage.py import_pilot /path/to/campus.db` on an empty database. The command prints replacement passwords. Save them securely. Never use a shared terminal for this.
 
 The importer reads the source in read-only mode, maps users, programs, sections, courses, lessons, attendance, notifications, tasks, replies, audit history and results. Passwords and sessions are not migrated. Pilot totals become external marks with an assessment label per session. Missing academic years and batches receive the label Pilot. Add official contact addresses, academic year, batch and department details through the administrator before using real workflows. A new demo installation uses synthetic students, grades and example.test emails.
+
+## Receptionist portal
+
+For a Django upgrade, stop the old server and back up its folder. Extract the new release into a separate directory. Copy your existing `db.sqlite3`, `private` folder, `.secret` and `portal.keys` into that directory. Keep the new release's web client. The launcher applies migrations including `0003_reception`. For PostgreSQL, back up your database and private files, run `python manage.py migrate` and restart the web and worker processes. Existing program codes start blank. Previously inactive programs start inactive and can be restored or archived.
+
+Sign in as **desk**. The dashboard shows students, active programs, sections and the number of approved results waiting for publication at your campus. Select a student row to open the record. Use **Refresh records** after another staff member makes changes.
+
+1. **Programs** lets you add a program, set its department, code and level count, or edit an existing program. Choose semester, year or grade. Once sections exist, the type is fixed and the level count must cover every existing section. Deactivating or archiving stops new placements and coordinator changes. Archiving also locks program edits. Both preserve enrollments and history. A trusted administrator assigns the coordinator separately.
+2. **Sections** lets you create a section for a specific batch, level and academic year. You can edit an empty section until it has courses or enrollment records.
+3. **Admit student** creates a student login and contact record. Enroll immediately by selecting a program, section and roll, or choose **Enroll later**. Copy the private setup link once and share it directly with the student through a trusted channel. It expires after 30 minutes or a password change. On localhost, open it in a separate signed-out browser profile on the same machine. Remote students need a reachable HTTPS deployment. If the link expires, use **Forgot password?** with the registered email.
+4. **Students** lets you search by name, ID or roll and filter by program or missing enrollment. Choose **Edit admission** to update the name, birth date or contact information. Account identifiers and the recovery email stay fixed. **Enroll** registers the student for all active subjects in the chosen section. New subjects added later through coordinator allocation also register the current roster. Review elective exceptions with the administrator.
+5. **Promote** moves one student to the next level of the same program and batch. Create the destination section first. **Transfer** changes section within a level or moves the student to another program. **Change roll** updates only the current roll. A move replaces the active enrollment in one transaction and preserves prior registrations, attendance and results. The student keeps the same login and receives a notification. For a demo, select Ram and promote from CSIT semester 1 to semester 2, section A with an unused roll.
+6. **Results** shows only chief-approved results. Check the student, subject, exam and total, then confirm **Publish result**. The result leaves the queue and the student receives a private notification. Reception cannot change marks. The queue starts empty in the demo. Use teacher, coord and chief in sequence to prepare a result before publishing it with desk.
+7. **Notices** sends a message to active students, teachers or both at the current campus. **Activity** lists the last 30 actions of the signed-in receptionist. Coordinator records and other staff members' activity are excluded.
+
+The receptionist client uses authenticated GET and CSRF-protected POST requests to `/api/office/`. The server derives the institution and role from the session. Admission, enrollment, transfer, promotion and publication changes are audited. Setup links are excluded from the directory and audit history.
 
 ## Coordinator portal
 
@@ -60,7 +76,8 @@ The portal uses GET and POST /api/coordinator/ for the scoped workspace and acti
 | math | Check that another teacher cannot access Maya's coursework. |
 | coord | Assign duties, change a class, record staff attendance and verify submitted results. |
 | chief | Approve verified marks, review requests and monitor coordinator activity. |
-| desk, it | Publish approved results and send notices. Reception can also add and archive programs. |
+| desk | Manage admissions, student registration, programs and sections, promote students, publish approved results and send notices. |
+| it | Publish approved results and send notices. |
 | university | Review chief activity at affiliated institutions. |
 | admin | Trusted platform operator with unrestricted Django administration. Never give this account to ordinary institution staff. |
 
@@ -68,7 +85,7 @@ For a result test, use a new assessment name such as Final. Marks have a combine
 
 For a reminder test, create a session using coord about ten minutes from now in an unused room and time slot. Select the course that includes the student. Sign in as that student and check Notifications. Reschedule or cancel via coord and check the inbox again. Historical dates and exam sessions are listed separately. Dates use Nepal time. The optional Nepali navigation and BS date headings are partial localization. In English mode and on exports, dates normally use AD.
 
-For promotion, use the trusted Django administration interface to end the old enrollment, add one active enrollment for the new section and create the appropriate subject registrations. Old results and historical attendance remain attached to the original records. Create a separate Course per teaching assignment. Student, teacher and section relationships are validated in the admin. There is no public self-registration.
+Use the receptionist portal for promotion. Create a separate Course per teaching assignment. Student, teacher and section relationships are validated in the admin. There is no public self-registration.
 
 ## Deployment options
 
@@ -90,6 +107,8 @@ Keep the demo command's printed credentials private. Users created by createsupe
 Optional external services use SMTP_HOST, SMTP_USER, SMTP_PASSWORD, FROM_EMAIL (TLS on port 587) and VAPID_PUBLIC, VAPID_PRIVATE and VAPID_CONTACT (mailto URI). Use matching URL-safe public and private VAPID key material. Browser push needs HTTPS or localhost, notification permission, a supported endpoint and a running sender. Email and push send generic messages only. Full details remain in the authenticated portal. The enrollment and subject filters are applied server-side. A user may register one push subscription at a time.
 
 ## Verification
+
+For the reception browser walkthrough, start a clean disposable demo at `http://127.0.0.1:8765/`. From the project root run `npm install --no-save --package-lock=false playwright`, `npx playwright install chromium` and `node reception_browser.cjs portal.keys`. Alternatively set `CHROMIUM` to an existing Chrome executable. The walkthrough creates synthetic records, sets a password, publishes a result and promotes a student. Keep the demo separate from real data.
 
 Run `python -m pytest -q` on a development system. With PGHOST set, use a dedicated test instance and a database user allowed to create test databases. Never point the tests at a live institution or shared Redis database.
 

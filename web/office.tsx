@@ -67,26 +67,6 @@ export function Office({ o, load, exit }) {
           ))}
         </Box>
       )}
-      {o.programs && (
-        <Box name="Programs">
-          <Form submit={send("program")}>
-            <Input name="department" label="Department" />
-            <Input name="name" label="Name" />
-            <Input type="number" name="levels" label="Levels" />
-            {menu("kind", ["Semester", "Year", "Grade"])}
-          </Form>
-          {o.programs.map(([id, name, active]) => (
-            <Row key={id} title={name}>
-              <Form
-                label={active ? "Archive" : "Restore"}
-                submit={send("archive")}
-              >
-                <input type="hidden" name="id" value={id} />
-              </Form>
-            </Row>
-          ))}
-        </Box>
-      )}
       {o.people && (
         <>
           <Box name="Assign work">

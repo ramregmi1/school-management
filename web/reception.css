@@ -1,0 +1,467 @@
+.desk {
+  --green: #16785f;
+  --violet: #6a50df;
+  --blue: #3077c4;
+  --orange: #bc6a24;
+}
+.desk aside {
+  padding-top: 26px;
+}
+.desk aside .logo {
+  margin-bottom: 40px;
+}
+.desk aside button {
+  padding-block: 12px;
+  margin-bottom: 4px;
+}
+.desk .count {
+  margin-left: auto;
+  font-size: 12px;
+  border-radius: 12px;
+  padding: 0 7px;
+  background: #ffffff26;
+}
+.desk header {
+  min-height: 75px;
+}
+.desk .person,
+.desk .actions,
+.desk .secondary,
+.desk .bar,
+.desk .entry,
+.desk .filters,
+.desk .shortcut,
+.desk .event {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+.desk .bar {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.desk .person > div,
+.desk .entry > div:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.desk .monogram {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  font-size: 13px;
+  font-weight: 650;
+  border-radius: 50%;
+}
+.desk .tone0 {
+  background: #eeeaff;
+  color: #5740bf;
+}
+.desk .tone1 {
+  background: #dcf7ec;
+  color: var(--green);
+}
+.desk .tone2 {
+  background: #e3efff;
+  color: #225897;
+}
+.desk .tone3 {
+  background: #ffeddb;
+  color: #944809;
+}
+.desk .identity b {
+  font-size: 14px;
+}
+.desk .identity small {
+  font-size: 12px;
+}
+.desk .heading {
+  margin: 3px 0 25px;
+  gap: 14px;
+}
+.desk h1 {
+  font-size: 29px;
+  line-height: 1.35;
+  margin-bottom: 4px;
+}
+.desk h3 {
+  font-size: 15px;
+  font-weight: 650;
+}
+.desk .stats {
+  margin-bottom: 20px;
+}
+.desk .stats button {
+  margin: 0;
+  gap: 14px;
+  transition: border-color 0.2s;
+}
+.desk .stats button:hover,
+.desk .secondary:hover {
+  border-color: var(--accent);
+}
+.desk .stats h2 {
+  font-size: 26px;
+  line-height: 1.25;
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.desk .stats svg {
+  flex: none;
+}
+.desk .workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) minmax(260px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.desk article {
+  padding: 22px;
+}
+.desk .filters {
+  margin: 19px 0;
+  flex-wrap: wrap;
+}
+.desk .query {
+  position: relative;
+  display: block;
+  flex: 1;
+  min-width: 150px;
+}
+.desk .query svg {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  color: var(--muted);
+}
+.desk .query input {
+  width: 100%;
+  padding: 10px 12px 10px 37px;
+  font-weight: 400;
+  height: 41px;
+}
+.desk .filters select {
+  font-size: 13px;
+  max-width: min(200px, 100%);
+  height: 41px;
+}
+.desk article > .query {
+  margin-bottom: 18px;
+  max-width: 470px;
+}
+.desk .studentLine {
+  display: grid;
+  grid-template-columns: minmax(110px, 1.1fr) minmax(110px, 1.2fr) minmax(
+      42px,
+      0.35fr
+    ) 16px;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 15px 7px;
+  text-align: left;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.desk .studentLine b {
+  font-size: 14px;
+}
+.desk .studentLine small {
+  font-size: 12px;
+}
+.desk .studentLine svg,
+.desk .shortcut svg:last-child {
+  color: var(--muted);
+}
+.desk .labels {
+  background: var(--page);
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+  border: 0;
+  border-radius: 6px;
+  padding-block: 9px;
+}
+.desk .labels + button {
+  border-top: 0;
+}
+.desk .studentLine:hover,
+.desk .shortcut:hover {
+  background: var(--page);
+}
+.desk .total {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 9px 0 17px;
+}
+.desk .total strong {
+  font-size: 20px;
+  color: var(--ink);
+  margin-right: 2px;
+}
+.desk .total span {
+  padding: 0 4px;
+}
+.desk .distribution {
+  margin-top: 15px;
+  font-size: 13px;
+}
+.desk .track {
+  height: 7px;
+  margin-top: 8px;
+  border-radius: 6px;
+  background: var(--line);
+  overflow: hidden;
+}
+.desk .fill {
+  height: 100%;
+  border-radius: 6px;
+}
+.desk .shade0 {
+  background: var(--violet);
+}
+.desk .shade1 {
+  background: #2cad92;
+}
+.desk .shade2 {
+  background: var(--blue);
+}
+.desk .shade3 {
+  background: var(--orange);
+}
+.desk .shortcut {
+  width: 100%;
+  padding: 13px 2px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 500;
+}
+.desk .shortcut:first-of-type {
+  margin-top: 6px;
+}
+.desk .shortcut:last-child {
+  border: none;
+  padding-bottom: 4px;
+}
+.desk .shortcut svg:first-child {
+  color: var(--accent);
+}
+.desk .shortcut svg:last-child {
+  margin-left: auto;
+}
+.desk .event,
+.desk .entry {
+  padding: 17px 0;
+  border-top: 1px solid var(--line);
+}
+.desk .event {
+  align-items: flex-start;
+  white-space: pre-wrap;
+}
+.desk .event:first-of-type,
+.desk .bar + .event {
+  margin-top: 13px;
+}
+.desk .event svg {
+  color: var(--accent);
+  flex: none;
+  margin-top: 3px;
+}
+.desk .event small {
+  margin-top: 4px;
+  font-size: 12px;
+}
+.desk .entry,
+.desk .actions {
+  flex-wrap: wrap;
+}
+.desk .entry > div:first-child {
+  flex: 1;
+  min-width: min(180px, 100%);
+}
+.desk .entry .actions {
+  margin-left: auto;
+}
+.desk .entry:last-child,
+.desk .event:last-child {
+  padding-bottom: 0;
+}
+.desk .secondary {
+  border: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 13px;
+  border-radius: 8px;
+  gap: 6px;
+}
+.desk .empty {
+  padding: 25px 0;
+  text-align: center;
+}
+.desk button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.desk dialog {
+  width: min(540px, 94vw);
+  max-height: 90dvh;
+  margin: auto;
+  background: var(--box);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 24px;
+  box-shadow: 0 18px 60px #10152a30;
+  overflow-wrap: anywhere;
+}
+.desk dialog::backdrop {
+  background: #11152e70;
+}
+.desk dialog > .bar:first-child {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 16px;
+}
+.desk dialog h2 {
+  font-size: 20px;
+}
+.desk dialog p {
+  margin: 12px 0;
+}
+.desk .hint {
+  background: var(--page);
+  padding: 14px;
+  border-radius: 10px;
+  margin-bottom: 15px;
+}
+.desk dialog form {
+  margin-bottom: 0;
+}
+.desk .fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+.desk .fields input {
+  width: 100%;
+}
+.desk [role="alert"] {
+  color: #b72144;
+  background: #ffe8eb;
+  padding: 10px;
+  border-radius: 8px;
+}
+.desk .toast {
+  max-width: 90vw;
+  width: max-content;
+}
+@media (max-width: 1180px) {
+  .desk .workspace {
+    display: block;
+  }
+  .desk .workspace > div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  .desk .stats button {
+    padding: 15px;
+    gap: 10px;
+  }
+}
+@media (max-width: 650px) {
+  .desk .workspace > div {
+    display: block;
+  }
+  .desk .identity {
+    display: none;
+  }
+  .desk header {
+    min-height: 62px;
+    gap: 12px;
+  }
+  .desk header b {
+    font-size: 14px;
+  }
+  .desk header .person {
+    gap: 6px;
+  }
+  .desk header .person svg {
+    display: none;
+  }
+  .desk h1 {
+    font-size: 24px;
+  }
+  .desk .heading {
+    margin: 0 0 17px;
+  }
+  .desk .heading small {
+    font-size: 12px;
+  }
+  .desk section {
+    padding-top: 18px;
+  }
+  .desk .btn {
+    font-size: 13px;
+    padding: 10px 12px;
+  }
+  .desk article {
+    padding: 15px;
+  }
+  .desk .stats button {
+    padding: 12px 9px;
+    gap: 8px;
+  }
+  .desk .stats small {
+    font-size: 12px;
+    line-height: 1.25;
+  }
+  .desk .stats h2 {
+    font-size: 22px;
+  }
+  .desk .filters {
+    gap: 9px;
+    margin: 14px 0;
+  }
+  .desk .filters select {
+    flex: auto;
+    max-width: 100%;
+  }
+  .desk .studentLine {
+    grid-template-columns: 1fr minmax(32px, auto) 16px;
+    gap: 5px;
+    padding-inline: 0;
+  }
+  .desk .studentLine .person {
+    grid-column: 1/-1;
+  }
+  .desk .studentLine > span:nth-child(2) {
+    margin-left: 47px;
+  }
+  .desk .studentLine > span:nth-child(3)::before {
+    content: "Roll ";
+  }
+  .desk .studentLine > span {
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .desk .studentLine.labels {
+    display: none;
+  }
+  .desk .entry .actions {
+    margin-left: 0;
+    width: 100%;
+  }
+  .desk .actions {
+    gap: 8px;
+  }
+  .desk .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .desk dialog {
+    padding: 18px;
+  }
+}

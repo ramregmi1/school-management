@@ -5,22 +5,24 @@ from django.db import transaction, IntegrityError
 from django.core.exceptions import PermissionDenied, ValidationError
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
+from .reception import reception
 from .models import (
     Profile,
-    Program,
     Result,
     Activity,
     Institution,
     Ticket,
 )
 from .services import courses, notify
-from .views import required, check
+from .views import required
 
 
 @api_view(["GET", "POST"])
 def office(request):
     p = find(Profile, user=request.user)
     r = p.role
+    if r == "Receptionist":
+        return reception(request, p)
     if r in ["Student", "Teacher"]:
         raise PermissionDenied
     if r == "Coordinator" and (
@@ -37,7 +39,6 @@ def office(request):
     flow = {
         "Coordinator": ("Submitted", "Verified"),
         "Chief": ("Verified", "Approved"),
-        "Receptionist": ("Approved", "Published"),
         "IT": ("Approved", "Published"),
     }
     old, new = flow.get(r, ("", ""))
@@ -49,7 +50,6 @@ def office(request):
     if r == "Coordinator":
         marks = marks.filter(course__in=cs)
 
-    programs = Program.objects.filter(campus=campus)
     d = request.data
     tickets = (
         Ticket.objects.filter(owner__campus=campus)
@@ -80,19 +80,6 @@ def office(request):
                     t.full_clean()
                     t.save()
                     notify(t.owner, "Your request was reviewed.")
-                elif action == "program" and r == "Receptionist":
-                    check(1 <= int(d["levels"]) <= 30)
-                    programs.create(
-                        campus=campus,
-                        department=required(d, "department"),
-                        name=required(d, "name"),
-                        levels=d["levels"],
-                        kind=d["kind"],
-                    )
-                elif action == "archive" and r == "Receptionist":
-                    x = find(programs, pk=d["id"])
-                    x.active = not x.active
-                    x.save()
                 elif action == "register" and r == "Administrator":
                     Institution.objects.create(
                         name=required(d, "name"), university=d.get("university", "")
@@ -125,8 +112,6 @@ def office(request):
             for x in marks
         ],
     )
-    if r == "Receptionist":
-        data["programs"] = [(x.pk, x.name, x.active) for x in programs]
     if r == "Chief":
         data["coordinators"] = [
             str(x) for x in Profile.objects.filter(role="Coordinator", campus=campus)
