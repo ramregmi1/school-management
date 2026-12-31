@@ -1,3 +1,4 @@
+import { Coordinator } from "./coordinator";
 import { Office } from "./office";
 import { teacherNav, teaching } from "./teacher";
 import React, { useState as state, useEffect } from "react";
@@ -176,6 +177,11 @@ function App() {
     const info = await request("auth");
     if (!info.signed) return set(null);
     const me = await request("me");
+    if (me.role === "coordinator")
+      return set({
+        profile: { role: "Coordinator" },
+        coordinator: await request("coordinator"),
+      });
     if (!["student", "teacher"].includes(me.role))
       return set({
         profile: { role: "Office" },
@@ -223,6 +229,10 @@ function App() {
     await request("auth", form);
     location.href = "/";
   }
+  if (role === "coordinator")
+    return (
+      <Coordinator data={d.coordinator} {...{ load, exit, dark, theme }} />
+    );
   if (role === "office") return <Office o={d.office} load={load} exit={exit} />;
   const submit =
     (path: string) =>
@@ -434,7 +444,27 @@ function App() {
   const duty = (
     <Box name="Coordinator tasks">
       {d.duties.map((x) => (
-        <Row key={x.id} title={x.text} detail={x.reply}>
+        <Row
+          key={x.id}
+          title={x.text}
+          detail={[
+            x.subject,
+            x.priority,
+            x.due ? "Due " + pretty(x.due) : "",
+            x.finished
+              ? "Completed"
+              : x.reply
+                ? "Submitted"
+                : x.due && Date.parse(x.due) < time
+                  ? "Overdue"
+                  : "Pending",
+            x.reply,
+            x.feedback && "Feedback · " + x.feedback,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        >
+          <Attachment href={x.file} />
           {!x.reply && (
             <Form label="Respond" submit={submit("duty")}>
               <input type="hidden" name="id" value={x.id} />

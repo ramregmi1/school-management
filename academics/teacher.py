@@ -79,6 +79,7 @@ def act(p, path, d, cs, file):
             Session,
             pk=d["session"],
             course=c,
+            instructor=p,
             cancelled=False,
             start__lte=timezone.now(),
         )

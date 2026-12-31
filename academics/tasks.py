@@ -4,7 +4,7 @@ from django.core.mail import send_mail
 from django.utils import timezone
 from celery import shared_task
 from .models import Profile, Delivery
-from .services import remind, courses
+from .services import remind, courses, timetable
 
 
 @shared_task
@@ -25,7 +25,7 @@ def tick():
             if a.session and (
                 a.key.split(":")[1] == "due"
                 and a.session.start <= timezone.now()
-                or not courses(p).filter(pk=a.session.course_id).exists()
+                or not timetable(p, courses(p)).filter(pk=a.session_id).exists()
             ):
                 d.attempts = 3
                 d.save()

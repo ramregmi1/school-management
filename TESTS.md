@@ -1,10 +1,35 @@
-# UCMS release checks
+# UCMS coordinator release verification
 
-## Student phase
+## Coordinator release
+
+The current suite contains 23 tests, including 11 coordinator tests. The same suite ran against SQLite and against PostgreSQL with Redis. Both passed. The Python environment emitted an AnyIO deprecation warning for pytest. Django reported no system check errors and no migration drift. TypeScript checking and the Vite production build passed.
+
+| Check | Result |
+|---|---|
+| Weekly matching, holidays, approved leave and teacher capacity | Passed |
+| Preview validation, duplicate publication, impossible weeks, cross-program conflicts | Passed |
+| Individual scheduling, cancellation, stale edit and notification checks | Passed |
+| Course creation, reassignment, historical instructor and one-session cover | Passed |
+| Coordinator, program, institution, registration and file boundaries | Passed |
+| Combined register, stale attendance, future sessions and rollback | Passed |
+| Student rates, teacher rates and published averages | Passed |
+| Individual, class and section tasks, file protection, responses and completion | Passed |
+| Targeted notices and result verification | Passed |
+| Chromium coordinator navigation and CSV download at 1360 and 375 pixels | Passed |
+| Student and teacher browser regressions at both widths on the same installation | Passed |
+| Clean ZIP desktop workflow including publication, attendance, assignment, student response, feedback and teacher allocation | Passed |
+
+Coordinator browser checks used synthetic users and the Python launcher on Linux. The checks assert horizontal fit, navigation and downloaded CSV contents at both widths. They exercise the edit workflows on desktop. Print-to-PDF uses the browser print dialog and was not independently verified. No real college data, outbound SMTP, external push provider, Windows machine or physical phone was used.
+
+## Previous student and teacher release
+
+The following records describe the earlier baseline.
+
+### Student phase
 
 The student portal was checked before the teacher implementation began. Seven student tests passed in this phase. The student browser walkthrough covered navigation, dashboard rendering and saving a draft on desktop and mobile widths. A stale reminder on a changed deadline was corrected and retested.
 
-## Integrated release
+### Integrated release
 
 | Check | Outcome |
 |---|---|
@@ -21,6 +46,6 @@ The student portal was checked before the teacher implementation began. Seven st
 
 The same 12 tests ran on both databases. They cover ownership and enrollment boundaries, attachment permissions, PDF and calendar export, role denial, session change and cancellation, attendance, progression, profile permissions, correction and leave requests, CSRF, deadline reminders, unpublished results, password recovery, disabled accounts, local email delivery, draft privacy, grading and resubmission, teacher subject scope, materials, approval steps and read-only import of the original SQLite pilot. The Python test environment emitted an unrelated pytest deprecation warning from AnyIO. Test setups use fictional identities.
 
-## Limits
+### Limits
 
 The Windows batch file was not executed on Windows. The underlying Python launcher was tested with installed dependencies. The Docker Compose configuration was parsed, but Docker itself was unavailable. PostgreSQL and Redis ran directly for integration tests. Live third-party push, SMTP, mobile devices, high-load conditions and production security review were not tested. Email delivery tests use Django's test outbox. In-app updates were tested without an external messaging service. Browser checks are smoke tests, not exhaustive interaction coverage.

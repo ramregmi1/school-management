@@ -3,18 +3,13 @@
 from django.shortcuts import get_object_or_404 as find
 from django.db import transaction, IntegrityError
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.utils import timezone
-from django.utils.dateparse import parse_datetime
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from .models import (
     Profile,
     Program,
     Result,
-    Session,
     Activity,
-    Duty,
-    Attendance,
     Institution,
     Ticket,
 )
@@ -28,20 +23,16 @@ def office(request):
     r = p.role
     if r in ["Student", "Teacher"]:
         raise PermissionDenied
-    cs = courses(p)
+    if r == "Coordinator" and (
+        request.method != "POST" or request.data.get("action") != "advance"
+    ):
+        raise PermissionDenied
+    cs = courses(p).filter(section__program__active=True)
     campus = p.campus
     people = Profile.objects.filter(role__in=["Teacher", "Student"], campus=campus)
     if r == "University":
         people = Profile.objects.filter(
             campus__university=campus.name, role__in=["Teacher", "Student"]
-        )
-    if r == "Coordinator":
-        people = people.filter(
-            pk__in=[
-                person.pk
-                for c in cs
-                for person in [c.teacher, *[e.student for e in c.roster()]]
-            ]
         )
     flow = {
         "Coordinator": ("Submitted", "Verified"),
@@ -57,7 +48,7 @@ def office(request):
     )
     if r == "Coordinator":
         marks = marks.filter(course__in=cs)
-    sessions = Session.objects.filter(course__in=cs, cancelled=False).order_by("-start")
+
     programs = Program.objects.filter(campus=campus)
     d = request.data
     tickets = (
@@ -89,36 +80,6 @@ def office(request):
                     t.full_clean()
                     t.save()
                     notify(t.owner, "Your request was reviewed.")
-                elif action == "assign" and r == "Coordinator":
-                    Duty.objects.create(
-                        owner=find(people, pk=d["to"]),
-                        author=p,
-                        text=required(d, "message"),
-                    )
-                elif action == "staff" and r == "Coordinator":
-                    s = find(sessions, start__lte=timezone.now(), pk=d["id"])
-                    check(d["state"] in ["Present", "Absent", "Late", "Leave"])
-                    Attendance.objects.update_or_create(
-                        session=s,
-                        person=s.course.teacher,
-                        defaults={"state": d["state"]},
-                    )
-                elif action in ["schedule", "cancel"] and r == "Coordinator":
-                    s = (
-                        find(sessions.select_for_update(), pk=d["id"])
-                        if d.get("id") != "0"
-                        else Session(course=find(cs, pk=d["course"]))
-                    )
-                    if action == "cancel":
-                        check(s.pk)
-                        s.cancelled = True
-                    else:
-                        s.start = timezone.make_aware(parse_datetime(d["start"]))
-                        s.end = timezone.make_aware(parse_datetime(d["end"]))
-                        s.room = required(d, "room")
-                        check(s.start > timezone.now())
-                        s.full_clean()
-                    s.save()
                 elif action == "program" and r == "Receptionist":
                     check(1 <= int(d["levels"]) <= 30)
                     programs.create(
@@ -164,22 +125,6 @@ def office(request):
             for x in marks
         ],
     )
-    if r == "Coordinator":
-        data.update(
-            courses=[(c.pk, str(c)) for c in cs],
-            people=[(x.pk, str(x)) for x in people],
-            sessions=[(s.pk, str(s)) for s in sessions],
-            attendance=[
-                f"{a.person} · {a.session} · {a.state}"
-                for a in Attendance.objects.filter(
-                    session__course__in=cs, session__cancelled=False
-                )
-            ],
-            duties=[
-                f"{t.owner} · {t.text} · {t.reply or 'Pending'}"
-                for t in Duty.objects.filter(author=p)
-            ],
-        )
     if r == "Receptionist":
         data["programs"] = [(x.pk, x.name, x.active) for x in programs]
     if r == "Chief":

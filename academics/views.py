@@ -40,7 +40,7 @@ from .models import (
     Alert,
     Enrollment,
 )
-from .services import courses, placement, attendance, remind
+from .services import courses, placement, attendance, remind, timetable
 
 
 def check(ok, msg="Invalid request"):
@@ -204,7 +204,7 @@ def session(s):
         id=s.pk,
         course=s.course_id,
         subject=s.course.name,
-        teacher=str(s.course.teacher),
+        teacher=str(s.instructor or s.course.teacher),
         group=str(s.course.section),
         room=s.room,
         start=s.start,
@@ -247,7 +247,7 @@ def work(w, p):
 def alerts(p):
     return list(
         p.alert_set.filter(
-            m.Q(session__isnull=True) | m.Q(session__course__in=courses(p)),
+            m.Q(session__isnull=True) | m.Q(session__in=timetable(p, courses(p))),
             obsolete=False,
         ).values("id", "message", "read", "created")
     )
@@ -275,8 +275,10 @@ def dashboard(p):
     ]
     sessions = [
         session(s)
-        for s in Session.objects.filter(course__in=cs)
-        .select_related("course__section__program", "course__teacher__user")
+        for s in timetable(p, cs)
+        .select_related(
+            "course__section__program", "course__teacher__user", "instructor__user"
+        )
         .order_by("start")
     ]
     data = dict(
@@ -336,7 +338,20 @@ def dashboard(p):
                 "id", "kind", "message", "status", "response", "start", "end"
             )
         ),
-        duties=list(p.duty_set.values("id", "text", "reply")),
+        duties=[
+            dict(
+                id=t.pk,
+                text=t.text,
+                reply=t.reply,
+                priority=t.priority,
+                due=t.due,
+                feedback=t.feedback,
+                finished=t.finished,
+                subject=t.course.name if t.course else "",
+                file=f"/api/files/duty/{t.pk}/" if t.file else "",
+            )
+            for t in p.duty_set.select_related("course").order_by("-pk")
+        ],
     )
     if p.role == "Teacher":
         from .teacher import extras
@@ -401,9 +416,14 @@ def change(request, p, path):
         a.read = True
         a.save()
     elif path == "duty":
-        task = find(p.duty_set, pk=d["id"])
+        task = find(
+            p.duty_set.select_for_update(), pk=d["id"], reply="", finished=False
+        )
         task.reply = required(d, "reply")
         task.save()
+        from .services import notify
+
+        notify(task.author, f"Task reply from {p} · {task.text}")
     elif path in [
         "leave",
         "complaints",
@@ -547,6 +567,19 @@ def download(request, kind, pk):
         if pk not in people:
             raise Http404
         f = find(Profile, pk=pk, campus=p.campus).avatar
+    elif kind == "duty":
+        from .models import Duty
+
+        t = find(Duty, pk=pk, owner__campus=p.campus)
+        if t.owner != p:
+            from .coordinator import assigned_work, scope
+
+            if (
+                p.role != "Coordinator"
+                or not assigned_work(p, scope(p)).filter(pk=t.pk).exists()
+            ):
+                raise Http404
+        f = t.file
     elif kind == "submission":
         x = find(Submission, pk=pk)
         if x.student != p and not (

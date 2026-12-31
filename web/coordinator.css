@@ -1,0 +1,165 @@
+.coord .avatar {
+  display: grid;
+  place-items: center;
+}
+.coord .heading select {
+  font-size: 14px;
+  max-width: 100%;
+  min-width: 0;
+  background: var(--box);
+}
+.coord .welcome button {
+  background: #fff;
+  color: #4930b1;
+}
+.coord .foot {
+  margin: 15px 0;
+}
+.coord .row form {
+  flex: initial;
+  margin: 6px 0;
+}
+.coord details[open] {
+  width: 100%;
+  padding: 8px;
+}
+.coord form,
+.coord .row,
+.coord fieldset {
+  max-width: 100%;
+  min-width: 0;
+}
+.coord h3 {
+  font-weight: 650;
+}
+.coord .quota,
+.coord .pair,
+.coord .weekday {
+  display: grid;
+  align-items: center;
+  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.coord .quota {
+  grid-template-columns: minmax(0, 1fr) 65px 100px;
+}
+.coord .weekday {
+  grid-template-columns: repeat(auto-fit, minmax(45px, 1fr));
+}
+.coord .weekday label {
+  flex-direction: column;
+  align-items: center;
+  border-radius: 8px;
+  background: var(--page);
+  padding: 8px 0;
+  cursor: pointer;
+}
+.coord .weekday input {
+  accent-color: #674cdf;
+}
+.coord .task {
+  padding-bottom: 14px;
+}
+.coord .err {
+  color: #c63658;
+  font-weight: bold;
+}
+.coord .sheet {
+  overflow-x: auto;
+  max-width: 100%;
+  font-size: 13px;
+}
+.coord table {
+  width: 100%;
+  text-align: left;
+}
+.coord th,
+.coord td {
+  padding: 13px 9px;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--line);
+}
+.coord th {
+  background: var(--page);
+}
+.coord td:first-child {
+  white-space: normal;
+  min-width: 120px;
+}
+.coord .toast {
+  max-width: 92vw;
+  width: max-content;
+  cursor: pointer;
+}
+@media (max-width: 480px) {
+  .coord .quota {
+    grid-template-columns: 1fr 1fr;
+  }
+  .coord .quota > div {
+    grid-column: span 2;
+  }
+  .coord .heading select {
+    width: 100%;
+  }
+  .coord .stats button {
+    padding: 9px;
+  }
+  .coord .row select {
+    max-width: 130px;
+  }
+  .coord .pair {
+    grid-template-columns: 1fr;
+  }
+  .coord .btn {
+    max-width: 100%;
+  }
+  .coord .tools {
+    flex-wrap: wrap;
+  }
+  .coord article h2 {
+    min-width: 0;
+  }
+  .coord article {
+    overflow-wrap: anywhere;
+  }
+}
+@page {
+  size: landscape;
+  margin: 12mm;
+}
+@media print {
+  .coord aside,
+  .coord header,
+  .coord .tools,
+  .coord .heading select,
+  .coord .toast {
+    display: none;
+  }
+  .coord main {
+    margin: 0;
+  }
+  .coord article,
+  .coord section {
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+  .coord .sheet {
+    overflow: visible;
+    font-size: 10px;
+  }
+  .coord td,
+  .coord th {
+    padding: 6px;
+    white-space: normal;
+    overflow-wrap: normal;
+  }
+  .coord tr {
+    break-inside: avoid;
+  }
+  body.dark .coord,
+  .coord * {
+    background: white !important;
+    color: black !important;
+  }
+}

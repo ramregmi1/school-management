@@ -1,3 +1,5 @@
+from academics.reports import report
+from academics.coordinator import coordinator
 from academics.office import office
 from django.contrib import admin
 from django.urls import path
@@ -12,6 +14,8 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("assets/<str:path>", serve, {"document_root": dist / "assets"}),
     path("sw.js", serve, {"document_root": dist, "path": "sw.js"}),
+    path("api/coordinator/reports/", never_cache(report)),
+    path("api/coordinator/", never_cache(coordinator)),
     path("api/office/", never_cache(office)),
     path("api/me/", never_cache(views.me)),
     path("api/auth/", never_cache(views.auth)),

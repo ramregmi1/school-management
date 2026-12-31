@@ -44,6 +44,15 @@ def courses(p):
     return qs.none()
 
 
+def timetable(p, cs):
+    if p.role == "Teacher":
+        # Covering a class grants access to the session, not the course roster or marks.
+        return Session.objects.filter(
+            instructor=p, course__active=True, course__section__program__campus=p.campus
+        )
+    return Session.objects.filter(course__in=cs)
+
+
 def wake(pk):
     try:
         async_to_sync(get_channel_layer().group_send)(
@@ -84,7 +93,7 @@ def attendance(p, cs):
     records = list(
         Attendance.objects.filter(
             person=p,
-            session__course__in=cs,
+            session__in=timetable(p, cs),
             session__cancelled=False,
             session__start__lte=timezone.now(),
         )
@@ -133,6 +142,7 @@ def revision(sender, instance, **kw):
         if old and any(
             getattr(old, k) != getattr(instance, k)
             for k in (
+                "instructor_id",
                 "start",
                 "end",
                 "room",
@@ -156,10 +166,10 @@ def change(sender, instance, created, **kw):
     if getattr(s, "silent", False) or s.end < timezone.now():
         return
     status = "Cancelled" if s.cancelled else ("Scheduled" if created else "Updated")
-    for p in recipients(s.course):
+    for p in [s.instructor, *recipients(s.course)[1:]]:
         notify(
             p,
-            f"{status} · {s.course.name} · {timezone.localtime(s.start):%d %b %H:%M} · {s.room}",
+            f"{status} · {s.course.name} · {timezone.localtime(s.start):%d %b %H:%M} · {s.room} · {s.instructor}",
             f"change:{s.pk}:{s.revision}",
             s,
         )
@@ -211,12 +221,15 @@ def duty(sender, instance, created, **kw):
 def remind(p, now=None):
     now = now or timezone.now()
     cs = courses(p)
-    for s in Session.objects.filter(
-        course__in=cs,
-        cancelled=False,
-        start__gt=now,
-        start__lte=now + timedelta(days=7),
-    ).select_related("course"):
+    for s in (
+        timetable(p, cs)
+        .filter(
+            cancelled=False,
+            start__gt=now,
+            start__lte=now + timedelta(days=7),
+        )
+        .select_related("course")
+    ):
         minutes = (s.start - now).total_seconds() / 60
         due = [
             n
@@ -226,7 +239,7 @@ def remind(p, now=None):
         if due:
             notify(
                 p,
-                f"{s.course.name} · {s.kind} · {timezone.localtime(s.start):%d %b %H:%M} · {s.room}",
+                f"{s.course.name} · {s.kind} · {timezone.localtime(s.start):%d %b %H:%M} · {s.room} · {s.instructor}",
                 f"due:{s.pk}:{s.revision}:{min(due)}",
                 s,
             )

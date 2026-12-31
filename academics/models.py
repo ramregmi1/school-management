@@ -173,6 +173,13 @@ class Registration(m.Model):
 
 
 class Session(m.Model):
+    instructor = fk(Profile, null=True, blank=True, editable=False)
+
+    def save(self, *args, **kwargs):
+        if not self.instructor_id:
+            self.instructor_id = self.course.teacher_id
+        super().save(*args, **kwargs)
+
     course = fk(Course)
     start = m.DateTimeField()
     end = m.DateTimeField()
@@ -197,7 +204,7 @@ class Session(m.Model):
             and other.filter(
                 m.Q(room__iexact=self.room)
                 | m.Q(course__section=self.course.section)
-                | m.Q(course__teacher=self.course.teacher)
+                | m.Q(instructor=self.instructor or self.course.teacher)
             ).exists()
         ):
             raise ValidationError("Schedule conflict.")
@@ -306,6 +313,7 @@ class Delivery(m.Model):
 
 
 class Event(m.Model):
+    closed = m.BooleanField(default=False)
     campus = fk(Institution)
     title = text()
     day = m.DateField()
@@ -318,6 +326,13 @@ class Activity(m.Model):
 
 
 class Duty(m.Model):
+    course = fk(Course, null=True, blank=True)
+    due = m.DateTimeField(null=True, blank=True)
+    priority = choice("Normal High Urgent", "Normal")
+    feedback = m.TextField(blank=True)
+    finished = m.BooleanField(default=False)
+    file = m.FileField(upload_to="duties", blank=True)
+    created = m.DateTimeField(default=timezone.now)
     owner = fk(Profile)
     author = fk(Profile, related_name="assigned")
     text = m.TextField()
