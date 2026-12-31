@@ -1,0 +1,13 @@
+.git
+*.keys
+.secret
+.env*
+**/node_modules
+web/dist
+**/__pycache__
+.venv
+*.sqlite3*
+*.db*
+private
+legacy/*.db*
+legacy/*.keys

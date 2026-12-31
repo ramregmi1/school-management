@@ -1,0 +1,47 @@
+x-app: &app
+  build: .
+  environment:
+    SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY}
+    PGHOST: db
+    PGPASSWORD: ${PGPASSWORD:?Set PGPASSWORD}
+    REDIS_URL: redis://redis:6379/0
+    HOSTS: ${HOSTS:-127.0.0.1,localhost}
+    VAPID_PUBLIC: ${VAPID_PUBLIC:-}
+    VAPID_PRIVATE: ${VAPID_PRIVATE:-}
+    VAPID_CONTACT: ${VAPID_CONTACT:-}
+    SMTP_HOST: ${SMTP_HOST:-}
+    SMTP_USER: ${SMTP_USER:-}
+    SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+    FROM_EMAIL: ${FROM_EMAIL:-portal@ucms.example}
+  volumes:
+    - files:/app/private
+  depends_on:
+    db: {condition: service_healthy}
+    redis: {condition: service_started}
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: ${PGPASSWORD:?Set PGPASSWORD}
+      POSTGRES_USER: ucms
+    volumes:
+      - pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ucms"]
+      interval: 5s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+  web:
+    <<: *app
+    ports: ["127.0.0.1:8765:8765"]
+    command: sh -c 'python manage.py migrate && daphne -b 0.0.0.0 -p 8765 campus.asgi:application'
+  worker:
+    <<: *app
+    command: celery -A campus worker --concurrency=2
+  beat:
+    <<: *app
+    command: celery -A campus beat -s /tmp/schedule
+volumes:
+  files:
+  pg:

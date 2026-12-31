@@ -1,16 +1,21 @@
+from academics.office import office
 from django.contrib import admin
 from django.urls import path
 from django.views.static import serve
 from django.conf import settings
 from django.views.decorators.cache import never_cache
 from academics import views
-dist=settings.BASE_DIR/'web/dist'
-urlpatterns=[
-path('',views.index),path('admin/',admin.site.urls),
-path('assets/<str:path>',serve,{'document_root':dist/'assets'}),
-path('sw.js',serve,{'document_root':dist,'path':'sw.js'}),
-path('api/me/',never_cache(views.me)),
-path('api/auth/',never_cache(views.auth)),
-path('api/files/<str:kind>/<int:pk>/',never_cache(views.download)),
-path('api/export/<str:name>',never_cache(views.export)),
-path('api/<str:role>/<path:path>/',never_cache(views.api))]
+
+dist = settings.BASE_DIR / "web/dist"
+urlpatterns = [
+    path("", views.index),
+    path("admin/", admin.site.urls),
+    path("assets/<str:path>", serve, {"document_root": dist / "assets"}),
+    path("sw.js", serve, {"document_root": dist, "path": "sw.js"}),
+    path("api/office/", never_cache(office)),
+    path("api/me/", never_cache(views.me)),
+    path("api/auth/", never_cache(views.auth)),
+    path("api/files/<str:kind>/<int:pk>/", never_cache(views.download)),
+    path("api/export/<str:name>", never_cache(views.export)),
+    path("api/<str:role>/<path:path>/", never_cache(views.api)),
+]
